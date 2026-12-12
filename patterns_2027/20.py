@@ -1,61 +1,24 @@
-# две кучи
-f = 77
-def operate(ns):
-    for i in range(1, 5):
-        s = ns.copy()
-        if i == 1:
-            s[0] *= 2
-        elif i == 2:
-            s[0] += 1
-        elif i == 3:
-            s[1] *= 2
+# решение работает для трех задач
+
+f = 39 # результат для выигрыша
+
+# x - куча
+# h - текущий ход (1 - петя, 2 - ваня и тд)
+def p(x, h=1, end=4, win=1):
+    if h == end and x >= f: 
+        return True
+    elif x >= f and h < end:
+        return False
+    elif h == end and x < f:
+        return False
+    else:
+        # здесь прописывать стратегии каждого
+        # если h % 2 == 0 значит это ванин ход
+        if h % 2 == win:
+            return p(x + 1, h + 1, end) or p(x * 3, h + 1, end) # ванин ход - выигрышный
         else:
-            s[1] += 1
-        yield s
-for s in range(1, 70):
-    for ns in operate([7, s]):
-        if sum(ns) >= f:
-            continue
-        no_chance = False
-        hundred_chance = True
-        for gs in operate(ns):
-            if sum(gs) >= f:
-                no_chance = True
-                break
-            a = False
-            for js in operate(gs):
-                if sum(js) >= f:
-                    a = True
-                    break
-            hundred_chance = a and hundred_chance
-        if not no_chance and hundred_chance:
-            print(s)
-                
-# одна куча
-f = 68
-def operate(ns):
-    for i in range(1, 4):
-        s = ns
-        if i == 3:
-            s *= 5
-        else:
-            s += 1 if i == 1 else 4
-        yield s
-for s in range(1, f):
-    for ns in operate(s):
-        if ns >= f:
-            continue
-        no_chance = False
-        hundred_chance = True
-        for gs in operate(ns):
-            if gs >= f:
-                no_chance = True
-                break
-            a = False
-            for js in operate(gs):
-                if js >= f:
-                    a = True
-                    break
-            hundred_chance = a and hundred_chance
-        if not no_chance and hundred_chance:
-            print(s)
+            return p(x + 1, h + 1, end) and p(x * 3, h + 1, end) # петин ход - проигрышный в любом случае
+
+for x in range(1, f):
+    if p(x):
+        print(x)
